@@ -15,16 +15,12 @@ def add_arguments(p):
 
 
 class _Encoder:
-    """Encoder dense BGE-M3 (CLS pooling + L2-normalisasi).
-    Memakai sentence-transformers bila tersedia; jika tidak, transformers murni.
-    Pada GPU dipakai presisi fp16."""
-
     def __init__(self, name, max_len, batch_size):
         self.max_len, self.batch_size = max_len, batch_size
         try:
             import torch
         except ImportError as e:
-            raise SystemExit("Pasang PyTorch dahulu (conda install pytorch -c pytorch)") from e
+            raise SystemExit("try (conda install pytorch -c pytorch)") from e
         self.torch = torch
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         try:
@@ -40,8 +36,8 @@ class _Encoder:
                 from transformers import AutoModel, AutoTokenizer
             except ImportError as e:
                 raise SystemExit(
-                    "Pasang salah satu: conda install -c conda-forge sentence-transformers "
-                    "atau transformers"
+                    "Install: conda install -c conda-forge sentence-transformers "
+                    "or transformers"
                 ) from e
             self.st = None
             self.tok = AutoTokenizer.from_pretrained(name)
@@ -83,8 +79,6 @@ def save_cache(path, cache):
 
 
 class BGEScorer:
-    """Dense retrieval BGE-M3 pada baris tabel kandidat; embedding di-cache per tabel (.npz)."""
-
     def __init__(self, args, corpus, needed, encoder=None):
         self.args = args
         self.enc = encoder or _Encoder(args.model, args.max_len, args.batch_size)
@@ -98,12 +92,11 @@ class BGEScorer:
         path = config.bge_row_cache_path(self.args.row_mode, self.args.max_len)
         cache = {} if self.args.no_cache else load_cache(path)
         n_rows = {t: self.store.span[t][1] - self.store.span[t][0] for t in needed}
-        # cache dianggap valid hanya bila jumlah barisnya sama dengan korpus saat ini
         missing = [t for t in needed if t not in cache or len(cache[t]) != n_rows[t]]
         if missing:
             try:
                 from tqdm import tqdm
-            except ImportError:  # tanpa tqdm: tetap berjalan tanpa bar
+            except ImportError:  
                 class tqdm:
                     def __init__(self, *a, **k): pass
                     def __enter__(self): return self
@@ -119,7 +112,6 @@ class BGEScorer:
                 for t in missing:
                     a, b = self.store.span[t]
                     texts = self.store.texts[a:b]
-                    # urutkan menurut panjang -> padding minimal, lalu kembalikan urutan asli
                     order = np.argsort([len(x) for x in texts], kind="stable")
                     parts = []
                     for i in range(0, len(order), bs):

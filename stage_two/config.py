@@ -10,7 +10,7 @@ QUESTIONS_PATH = DATASETS_DIR / "qa.jsonl"
 TABLES_PATH = DATASETS_DIR / "tables_province.jsonl"
 
 # QA key value
-ID_KEY = "id"  # id pertanyaan (kunci penghubung ke hasil stage-one)
+ID_KEY = "id"  # id question
 GOLD_KEY = "dataset_id"  # ground truth
 QUERY_KEY = "question"  # query
 COORD_KEY = "answers_coordinate"  # [[row, col], ...] -> gold row
@@ -19,15 +19,15 @@ OP_KEY = "operation"
 TABLE_KEY = "table"  # object tabel / corpus
 TABLE_ID_KEY = "id"  # id table
 
-# --- skenario kandidat tabel ---
+# --- scenario stage one ---
 TABLE_SOURCES = ("gold", "bm25", "bge", "rrf")
 TABLE_SOURCE = "gold"
-N_TABLES = 1  # jumlah tabel teratas dari stage-one yang diekspansi menjadi kandidat baris
+N_TABLES = 1  # top table in stage one
 
-# --- linearisasi baris ---
+# --- row linearization ---
 ROW_MODES = ("cell", "kv", "kv_title")
 ROW_MODE = "kv"
-ROW_OFFSET = 0  # dikurangkan dari koordinat gold agar menjadi indeks 0-based pada `data`
+ROW_OFFSET = 0  # 
 
 TOPK = 10
 KS = (1, 3, 5, 10)

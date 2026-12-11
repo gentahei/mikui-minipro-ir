@@ -18,8 +18,6 @@ def _ranks(scores):
 
 
 class RRFScorer:
-    """Reciprocal Rank Fusion: sum 1 / (k + rank) atas peringkat BM25 dan BGE-M3."""
-
     def __init__(self, args, corpus, needed, bm25_cls=None, bge_cls=None):
         self.k = args.rrf_k
         self.bm25 = (bm25_cls or baseline.BM25Scorer)(args, corpus, needed)
@@ -28,7 +26,7 @@ class RRFScorer:
     def score(self, query, table_ids):
         keys, s_bm25 = self.bm25.score(query, table_ids)
         keys_d, s_bge = self.bge.score(query, table_ids)
-        assert keys == keys_d, "urutan baris BM25 dan BGE tidak selaras"
+        assert keys == keys_d, "row not match"
         if not keys:
             return keys, np.array([])
         fused = 1.0 / (self.k + _ranks(s_bm25)) + 1.0 / (self.k + _ranks(s_bge))
